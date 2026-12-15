@@ -1,0 +1,101 @@
+{
+  "editor.fontFamily": "'Maple Mono', Menlo, monospace",
+  "editor.fontLigatures": true,
+  "editor.fontSize": 11,
+  "editor.defaultFormatter": "esbenp.prettier-vscode", // Smooth, modern cursor behavior
+  "editor.cursorBlinking": "expand",
+  "editor.cursorSmoothCaretAnimation": "on",
+  // Clean up UI clutter to focus purely on the code
+  "editor.minimap.enabled": false,
+  "workbench.tree.indent": 4, // Generous, clean file tree nesting
+  "editor.lineHeight": 30,
+  "editor.indentSize": "tabSize",
+  // Increases spacing between lines for breathability
+  // Modern bracket pairing aesthetics
+  "editor.bracketPairColorization.enabled": true,
+  "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+  "editor.guides.bracketPairs": "active",
+  // Maple Mono ligatures (arrows, comparisons, and operators)
+  "editor.tokenColorCustomizations": {
+    "textMateRules": [
+      {
+        "scope": [
+          "storage.type",
+          "keyword.control",
+          "keyword.operator.new",
+          "entity.other.attribute-name",
+          "variable.language",
+          "variable.parameter",
+          "entity.name.tag"
+        ],
+        "settings": {
+          "fontStyle": "italic"
+        }
+      },
+      {
+        "scope": [
+          "comment"
+        ],
+        "settings": {
+          "fontStyle": ""
+        }
+      }
+    ]
+  },
+  // "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnPaste": false, // required
+  "editor.formatOnType": false, // required
+  "editor.formatOnSave": true, // optional
+  "editor.formatOnSaveMode": "file", // required to format on save
+  "files.autoSave": "onFocusChange", // optional but recommended
+  "python.defaultInterpreterPath": "/usr/local/bin/python",
+  "ruff.line-length": 300,
+  "vs-code-prettier-eslint.prettierLast": "true",
+  "prettier.tabWidth": 2,
+  "editor.tabSize": 2,
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "#js/ts.preferences.quoteStyle#": "single",
+    "#js/ts.suggest.completeJSDocs#": true,
+    "#typescript.suggest.jsdoc.generateReturns#": true,
+    "#typescript.suggest.enabled#": true
+  },
+  "tsEssentialPlugins.methodSnippets.insertText": "always-declaration",
+  "tsEssentialPlugins.autoImport.changeSorting": {
+    "join": [
+      "path/posix"
+    ], // other suggestions will be below
+    "resolve": [
+      "*",
+      "path/posix"
+    ], // make `path/posix` appear below any other suggestions
+    "useState": [
+      "."
+    ], // `.` (dot) is reserved for local suggestions, which makes them appear above other
+  },
+  "tsEssentialPlugins.suggestions.ignoreAutoImports": [
+    "path", // ignore path, but not path/posix or path/win32 modules
+    "path/*", // ignore path, path/posix and path/win32
+    "path/*#join", // ignore path, path/posix and path/win32, but only join symbol
+    "path/*#join,resolve",
+  ],
+  "workbench.colorTheme": "Cursor Dark Midnight",
+  "debug.terminal.clearBeforeReusing": true,
+  "workbench.iconTheme": "vs-seti",
+  "workbench.preferredDarkColorTheme": "rtemis-dark",
+  "workbench.preferredHighContrastColorTheme": "Cursor Dark Midnight",
+  "workbench.tree.renderIndentGuides": "always",
+  "workbench.editor.alwaysShowEditorActions": true,
+  "workbench.preferredHighContrastLightColorTheme": "Cursor Dark Midnight",
+  "debug.javascript.autoAttachFilter": "off",
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true
+  // set as "true" to run 'prettier' last not first
+}
