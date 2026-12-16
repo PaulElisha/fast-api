@@ -5,7 +5,15 @@ from module.email.dto import MessageData
 from module.email.mailer import send_mail
 
 
-@celery_app.task(name="email.send_mail_task", bind=True, max_retries=3)
+@celery_app.task(
+  name="email.send_mail_task",
+  bind=True,
+  rate_limit="10/m",
+  retry_backoff=True,
+  retry_backoff_max=60,
+  autoretry_for=(Exception,),
+  max_retries=3,
+)
 def send_mail_task(
   self, emails: list[str], subject: str, message: str
 ) -> dict[str, str]:

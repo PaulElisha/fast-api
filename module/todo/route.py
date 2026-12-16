@@ -17,11 +17,13 @@ from module.todo import (
 from module.todo.dto import (
   PageQuery,
   Todo,
+  TodoAnalytics,
   TodoCreate,
+  TodoListResponse,
+  TodoProgress,
   TodoSettings,
   TodoSettingsUpdate,
   TodoStateQuery,
-  TodoSummary,
   TodoUpdate,
 )
 from module.user.dto import User
@@ -33,13 +35,20 @@ router = APIRouter(
 )
 
 
+@router.get("/analytics", response_model=Result[TodoAnalytics])
+async def todo_analytics(
+  user: User = Depends(is_auth),
+):
+  return await controller.get_todo_analytics(user)
+
+
 @router.get("/{todo_id}", response_model=Result[Todo])
 async def get_todo(todo_id: uuid.UUID, user: User = Depends(is_auth)):
   print
   return await controller.get_todo(todo_id, user)
 
 
-@router.get("", response_model=Result[TodoSummary])
+@router.get("", response_model=Result[TodoListResponse])
 async def get_todos(
   param: Annotated[TodoStateQuery, Query()],
   pagination: Annotated[PageQuery, Query()],
@@ -69,6 +78,11 @@ async def get_todos(
 )
 async def create_todo(input: TodoCreate, user: User = Depends(is_auth)):
   return await controller.create_todo(input, user)
+
+
+@router.post("/{todo_id}", response_model=Result[TodoProgress])
+async def mark_todo_start(todo_id: uuid.UUID, user: User = Depends(is_auth)) -> Result:
+  return await controller.mark_todo_start(todo_id, user)
 
 
 @router.put("/{todo_id}", response_model=Result[Todo])

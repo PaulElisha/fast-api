@@ -10,3 +10,11 @@ celery_app = Celery(
     "module.email.tasks",
   ],
 )
+
+
+celery_app.conf.update(
+  task_acks_late=True,
+  task_reject_on_worker_lost=True,
+  broker_transport_options={"visibility_timeout": 3600},
+  result_serializer="json",
+)

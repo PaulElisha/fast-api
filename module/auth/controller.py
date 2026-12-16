@@ -107,7 +107,7 @@ async def sign_up(input: UserCreate, task_q: BackgroundTasks) -> Result[User]:
 
   send_mail_task.delay(
     emails=[user.email],
-    subject="Registration Confirmed! Your Verification OTP",
+    subject="Registration Confirmed! Email OTP Verification",
     message=html,
   )
 
@@ -173,7 +173,7 @@ async def verify_email(token: str) -> Result[AuthPayload]:
 
   send_mail_task.delay(
     emails=[verified_user.email],
-    subject="Email Verified Confirmation",
+    subject="Email Verification Confirmation",
     message=html,
   )
 

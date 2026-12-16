@@ -1,3 +1,4 @@
+from pydantic import Field
 import uuid
 
 from sqlalchemy import (
@@ -9,6 +10,7 @@ from sqlalchemy import (
   Enum,
   ForeignKey,
   Index,
+  Integer,
   String,
   Table,
   Text,
@@ -19,7 +21,7 @@ from sqlalchemy import (
 from config.db_config import (
   metadata,
 )
-from module.todo.dto import ReminderFrequency
+from module.todo.dto import Label, ReminderFrequency, TodoStatus
 
 allowed_frequencies = ", ".join(f"'{item.value}'" for item in ReminderFrequency)
 
@@ -49,10 +51,17 @@ todos = Table(
     nullable=False,
   ),
   Column(
-    "completed",
-    Boolean,
+    "todo_status",
+    Enum(
+      TodoStatus,
+      name="label",
+      native_enum=False,
+      validate_strings=True,
+      create_constraint=False,
+      values_callable=lambda enum_cls: [member.value for member in enum_cls],
+    ),
     nullable=False,
-    default=False,
+    default=TodoStatus.PENDING,
   ),
   Column(
     "start_date",
@@ -92,23 +101,81 @@ todos = Table(
     postgresql_where=text("deleted_at IS NULL"),
   ),
   Index(
-    "ix_todos_active_user_completed_created",
+    "ix_todos_active_user_todo_status_created",
     "user_id",
-    "completed",
+    "todo_status",
     text("created_at DESC"),
     postgresql_where=text("deleted_at IS NULL"),
   ),
   Index(
-    "ix_todos_deleted_user_completed_created",
+    "ix_todos_deleted_user_todo_status_created",
     "user_id",
-    "completed",
+    "todo_status",
     text("created_at DESC"),
     postgresql_where=text("deleted_at IS NOT NULL"),
   ),
   Index(
     "ix_todos_user_analytics_covering",
     "user_id",
-    postgresql_include=["deleted_at", "completed", "created_at", "updated_at"],
+    postgresql_include=["deleted_at", "todo_status", "created_at", "updated_at"],
+  ),
+)
+
+todo_progress = Table(
+  "todo_progress",
+  metadata,
+  Column(
+    "id",
+    UUID(as_uuid=True),
+    primary_key=True,
+    default=uuid.uuid4,
+  ),
+  Column(
+    "todo_id",
+    UUID(as_uuid=True),
+    ForeignKey("todos.id", ondelete="CASCADE"),
+    nullable=False,
+    unique=True,
+  ),
+  Column(
+    "start_range",
+    Integer,
+    default=20,
+    nullable=False,
+  ),
+  Column(
+    "end_range",
+    Integer,
+    default=100,
+    nullable=False,
+  ),
+  Column(
+    "progress_count",
+    Integer,
+    CheckConstraint(
+      "progress_count >= 0 AND progress_count <= 100",
+      name="ck_todo_progress_count_range",
+    ),
+    default=0,
+    nullable=False,
+  ),
+  Column(
+    "progress_label",
+    Enum(
+      Label,
+      name="label",
+      native_enum=False,
+      validate_strings=True,
+      create_constraint=False,
+      values_callable=lambda enum_cls: [member.value for member in enum_cls],
+    ),
+    nullable=True,
+  ),
+  Column(
+    "created_at",
+    DateTime(timezone=True),
+    nullable=False,
+    server_default=func.now(),
   ),
 )
 
@@ -126,6 +193,8 @@ todo_settings = Table(
     "todo_id",
     UUID(as_uuid=True),
     ForeignKey("todos.id", ondelete="CASCADE"),
+    nullable=False,
+    unique=True,
   ),
   Column(
     "reminder",
