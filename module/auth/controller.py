@@ -24,8 +24,7 @@ from module.auth.util import (
   hash_password,
   verify_password,
 )
-from module.email.dto import MessageData
-from module.email.email import send_mail
+from module.email.tasks import send_mail_task
 from module.user.dto import (
   User,
   UserCreate,
@@ -41,7 +40,8 @@ from shared.response import (
   format_error,
 )
 
-path = "module/email/templates/otp_email.html"
+register_path = "module/email/templates/otp_email.html"
+verify_path = "module/email/templates/verification_email.html"
 
 
 async def sign_up(input: UserCreate, task_q: BackgroundTasks) -> Result[User]:
@@ -92,19 +92,26 @@ async def sign_up(input: UserCreate, task_q: BackgroundTasks) -> Result[User]:
           reason="[User creation]: Failed to create user",
         )
       )
+    user_validated = User.model_validate(user)
   except Exception as e:
     return ErrorResponse(
       detail=Error(code=status.HTTP_204_NO_CONTENT, reason=format_error(e))
     )
 
-  html = get_template(path, {"otp": user.email_token})
-
-  task_q.add_task(
-    send_mail,
-    [user.email],
-    MessageData(subject="Registration Confirmed! Your Verification OTP", html=html),
+  html = get_template(
+    register_path,
+    {
+      "otp": user.email_token,
+    },
   )
-  return APIResponse(message="Created", data=User.model_validate(user))
+
+  send_mail_task.delay(
+    emails=[user.email],
+    subject="Registration Confirmed! Your Verification OTP",
+    message=html,
+  )
+
+  return APIResponse(message="Created", data=user_validated)
 
 
 async def verify_email(token: str) -> Result[AuthPayload]:
@@ -120,19 +127,20 @@ async def verify_email(token: str) -> Result[AuthPayload]:
         )
       )
     )
+
+    if not user_row:
+      return ErrorResponse(
+        detail=Error(
+          code=status.HTTP_408_REQUEST_TIMEOUT,
+          field="email_token",
+          reason="[Timeout]: Email token expired",
+        )
+      )
   except Exception as e:
     return ErrorResponse(
       detail=Error(code=status.HTTP_400_BAD_REQUEST, reason=format_error(e))
     )
 
-  if not user_row:
-    return ErrorResponse(
-      detail=Error(
-        code=status.HTTP_408_REQUEST_TIMEOUT,
-        field="email_token",
-        reason="[Timeout]: Email token expired",
-      )
-    )
   try:
     verified_user = await db.query_one(
       update(users)
@@ -145,23 +153,31 @@ async def verify_email(token: str) -> Result[AuthPayload]:
       )
       .returning(users)
     )
+
+    if not verified_user:
+      return ErrorResponse(
+        detail=Error(
+          code=status.HTTP_408_REQUEST_TIMEOUT,
+          field="email",
+          reason="[Verification Failed]: Email verification failed",
+        )
+      )
   except Exception as e:
     return ErrorResponse(
       detail=Error(code=status.HTTP_400_BAD_REQUEST, reason=format_error(e))
     )
 
-  if not verified_user:
-    return ErrorResponse(
-      detail=Error(
-        code=status.HTTP_408_REQUEST_TIMEOUT,
-        field="email",
-        reason="[Verification Failed]: Email verification failed",
-      )
-    )
-
   auth_token = await create_auth_tokens(user_row.id, RefreshOptions(do_refresh=True))
 
-  return APIResponse(message="Verified", data=AuthPayload.model_validate(auth_token))
+  html: str = get_template(verify_path)
+
+  send_mail_task.delay(
+    emails=[verified_user.email],
+    subject="Email Verified Confirmation",
+    message=html,
+  )
+
+  return auth_token
 
 
 async def sign_in(input: UserLogin) -> Result[AuthPayload]:
@@ -216,18 +232,18 @@ async def refresh_login(refresh_token: str) -> Result[AuthPayload]:
         )
       )
     )
+
+    if not auth_row:
+      return ErrorResponse(
+        detail=Error(
+          code=status.HTTP_404_NOT_FOUND,
+          field="refresh_token",
+          reason="[Auth]:Auth credentials not found",
+        )
+      )
   except Exception as e:
     return ErrorResponse(
       detail=Error(code=status.HTTP_400_BAD_REQUEST, reason=format_error(e))
-    )
-
-  if not auth_row:
-    return ErrorResponse(
-      detail=Error(
-        code=status.HTTP_404_NOT_FOUND,
-        field="refresh_token",
-        reason="[Auth]:Auth credentials not found",
-      )
     )
 
   user_auth_tokens = await create_auth_tokens(

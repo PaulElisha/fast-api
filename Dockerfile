@@ -11,4 +11,3 @@ COPY . .
 
 # Adjust "main:app" to match your entry file and app variable
 CMD ["fastapi", "dev", "main.py", "--host", "0.0.0.0", "--port", "8000"]
-

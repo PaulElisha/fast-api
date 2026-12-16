@@ -39,7 +39,7 @@ async def get_todo(todo_id: uuid.UUID, user: User = Depends(is_auth)):
   return await controller.get_todo(todo_id, user)
 
 
-@router.get("/", response_model=Result[TodoSummary])
+@router.get("", response_model=Result[TodoSummary])
 async def get_todos(
   param: Annotated[TodoStateQuery, Query()],
   pagination: Annotated[PageQuery, Query()],
@@ -63,7 +63,7 @@ async def get_todos(
 
 
 @router.post(
-  "/",
+  "",
   response_model=Result[Todo],
   status_code=status.HTTP_201_CREATED,
 )

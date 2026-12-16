@@ -34,10 +34,11 @@ todo_adapter = TypeAdapter(list[Todo])
 
 
 async def get_todo(todo_id: uuid.UUID, user: User) -> Result[Todo]:
+  one_todo = and_(
+    todos.c.id == todo_id, todos.c.completed_at.is_(None), users.c.id == user.id
+  )
   try:
-    row = await db.query_one(
-      select(todos).where(and_(todos.c.id == todo_id, users.c.id == user.id))
-    )
+    row = await db.query_one(select(todos).where(one_todo))
   except Exception as e:
     return ErrorResponse(
       detail=Error(code=status.HTTP_400_BAD_REQUEST, reason=format_error(e))
@@ -140,14 +141,12 @@ async def get_todos(
       todo_list=todos_validated,
     )
 
+    if analytics.active_total == 0 and len(rows) == 0:
+      return APIResponse(message="OK", data=[])
+
   except Exception as e:
     return ErrorResponse(
       detail=Error(code=status.HTTP_500_INTERNAL_SERVER_ERROR, reason=format_error(e))
-    )
-
-  if analytics.active_total == 0 and len(rows) == 0:
-    return ErrorResponse(
-      detail=Error(code=status.HTTP_404_NOT_FOUND, reason="[No Content]: Empty todos")
     )
 
   return APIResponse(message="OK", data=data)
@@ -182,7 +181,13 @@ async def create_todo(input: TodoCreate, user: User) -> Result[Todo]:
     )
 
     if settings_row is None:
-      raise RuntimeError("Failed to create todo_settings row")
+      return ErrorResponse(
+        detail=Error(
+          code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+          field="todo",
+          reason="Failed to create todo_settings row",
+        )
+      )
 
     return APIResponse(
       message="Created",
@@ -203,6 +208,11 @@ async def update_todo(
   input: TodoUpdate,
   user: User,
 ) -> Result[Todo]:
+  active_todo_cond = and_(
+    todos.c.id == todo_id,
+    todos.c.user_id == user.id,
+    todos.c.deleted_at.is_(None),
+  )
   updates = input.model_dump(
     exclude_unset=True,
     exclude_none=True,
@@ -221,9 +231,7 @@ async def update_todo(
       update(todos)
       .where(
         and_(
-          todos.c.id == todo_id,
-          todos.c.user_id == user.id,
-          todos.c.deleted_at.is_(None),
+          active_todo_cond,
           todos.c.completed.is_(False),
         )
       )
@@ -234,7 +242,7 @@ async def update_todo(
     if row is None:
       return ErrorResponse(
         detail=Error(
-          code=status.HTTP_404_NOT_FOUND, reason="[Failed]: Todo  already updated"
+          code=status.HTTP_404_NOT_FOUND, reason="[Failed]: Todo update failed"
         )
       )
     todo_validated = Todo.model_validate(row)
@@ -250,11 +258,14 @@ async def update_todo(
 
 
 async def delete_todo(todo_id: uuid.UUID, user: User) -> Result[dict[str, uuid.UUID]]:
+  active_todo_cond = and_(
+    todos.c.id == todo_id,
+    todos.c.user_id == user.id,
+    todos.c.deleted_at.is_(None),
+  )
   try:
     deleted = await db.query_one(
-      delete(todos)
-      .where(and_(todos.c.id == todo_id, todos.c.user_id == user.id))
-      .returning(todos.c.id)
+      delete(todos).where(active_todo_cond).returning(todos.c.id)
     )
 
     if deleted is None:
@@ -264,14 +275,15 @@ async def delete_todo(todo_id: uuid.UUID, user: User) -> Result[dict[str, uuid.U
         )
       )
 
-    return APIResponse(
-      message="Todo deleted",
-      data={"id": deleted.id},
-    )
   except Exception as e:
     return ErrorResponse(
       detail=Error(code=status.HTTP_500_INTERNAL_SERVER_ERROR, reason=format_error(e))
     )
+
+  return APIResponse(
+    message="Todo deleted",
+    data={"id": deleted.id},
+  )
 
 
 async def update_todo_settings(

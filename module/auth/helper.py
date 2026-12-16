@@ -55,6 +55,7 @@ async def create_auth_tokens(
 
       if isinstance(access_token_payload, ErrorResponse):
         return access_token_payload
+
       try:
         user_auth = await db.query_one(
           update(auth_tokens)
@@ -65,21 +66,22 @@ async def create_auth_tokens(
           )
           .returning(auth_tokens)
         )
+
+        if not user_auth:
+          return ErrorResponse(
+            detail=Error(
+              code=status.HTTP_404_NOT_FOUND,
+              field="auth_token",
+              reason="[Auth]:Auth credentials failed",
+            )
+          )
+
         auth_payload_validated = AuthPayload.model_validate(user_auth)
       except Exception as e:
         return ErrorResponse(
           detail=Error(
             code=status.HTTP_400_BAD_REQUEST,
             reason=format_error(e),
-          )
-        )
-
-      if not user_auth:
-        return ErrorResponse(
-          detail=Error(
-            code=status.HTTP_404_NOT_FOUND,
-            field="auth_token",
-            reason="[Auth]:Auth credentials failed",
           )
         )
 

@@ -8,9 +8,17 @@ class Settings(BaseSettings):
   model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
   CORS_ORIGIN: str
+
   DB_URL: str
-  ALG: str
+  DB_NAME: str
+  PG_USER: str
+  PG_PASS: str
+
+  CELERY_BROKER_URL: str
+  CELERY_BACKEND_URL: str
+
   JWT_SECRET: str
+  ALG: str
   REFRESH_SECRET: str
   REFRESH_MS: int
   AUTH_MS: int
