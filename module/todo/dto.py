@@ -16,7 +16,8 @@ class TodoBase(BaseModel):
 
 
 class TodoCreate(TodoBase):
-  pass
+  start_date: datetime
+  end_date: datetime
 
 
 ## Progress
@@ -25,7 +26,7 @@ class TodoCreate(TodoBase):
 ## -start_range
 ## -end_range
 ## -progress_count (incremental by 20)
-## label (red, yellow, blue - by progress_count)
+## -label (red, yellow, blue - by progress_count)
 
 
 class Label(str, Enum):
@@ -37,7 +38,7 @@ class Label(str, Enum):
 
 
 class TodoStatus(str, Enum):
-  PENDING = "pending"
+  DEFAULT_PENDING = "default_pending"
   STARTED = "started"
   COMPLETED = "completed"
   FAILED = "failed"
@@ -119,11 +120,14 @@ class Todo(TodoBase):
   )
 
 
-class TodoListResponse(BaseModel):
-  items: list[Todo] = Field(description="List of todo items in the current page")
-  limit: int = Field(description="Maximum number of items requested per page")
-  offset: int = Field(description="Number of items skipped before this page")
-  count: int = Field(description="Total number of matching todo items")
+class TodoList(BaseModel):
+  items: list[Todo] = Field(description="List of todos returned for the current page")
+  limit: int = Field(description="Maximum number of todos requested per page")
+  offset: int = Field(description="Number of matching todos skipped before this page")
+  count: int = Field(description="Number of todos returned in the current page")
+  total: int = Field(
+    description="Total number of todos matching the query filters across all pages"
+  )
 
 
 class TodoProgress(TodoBase):

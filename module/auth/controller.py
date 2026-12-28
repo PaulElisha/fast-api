@@ -24,6 +24,7 @@ from module.auth.util import (
   hash_password,
   verify_password,
 )
+from module.email.config import DIR
 from module.email.tasks import send_mail_task
 from module.user.dto import (
   User,
@@ -39,9 +40,6 @@ from shared.response import (
   Result,
   format_error,
 )
-
-register_path = "module/email/templates/otp_email.html"
-verify_path = "module/email/templates/verification_email.html"
 
 
 async def sign_up(input: UserCreate, task_q: BackgroundTasks) -> Result[User]:
@@ -99,7 +97,7 @@ async def sign_up(input: UserCreate, task_q: BackgroundTasks) -> Result[User]:
     )
 
   html = get_template(
-    register_path,
+    f"{DIR}/otp_email.html",
     {
       "otp": user.email_token,
     },
@@ -149,7 +147,6 @@ async def verify_email(token: str) -> Result[AuthPayload]:
         email_token=None,
         email_token_ms=None,
         email_verified=True,
-        updated_at=func.now(),
       )
       .returning(users)
     )
@@ -169,7 +166,7 @@ async def verify_email(token: str) -> Result[AuthPayload]:
 
   auth_token = await create_auth_tokens(user_row.id, RefreshOptions(do_refresh=True))
 
-  html: str = get_template(verify_path)
+  html: str = get_template(f"{DIR}/verification_email.html")
 
   send_mail_task.delay(
     emails=[verified_user.email],

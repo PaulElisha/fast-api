@@ -1,4 +1,3 @@
-from pydantic import Field
 import uuid
 
 from sqlalchemy import (
@@ -54,26 +53,24 @@ todos = Table(
     "todo_status",
     Enum(
       TodoStatus,
-      name="label",
+      name="todo_status",
       native_enum=False,
       validate_strings=True,
       create_constraint=False,
       values_callable=lambda enum_cls: [member.value for member in enum_cls],
     ),
     nullable=False,
-    default=TodoStatus.PENDING,
+    default=TodoStatus.DEFAULT_PENDING.value,
   ),
   Column(
     "start_date",
     DateTime(timezone=True),
-    nullable=False,
-    server_default=func.now(),
+    nullable=True,
   ),
   Column(
     "end_date",
     DateTime(timezone=True),
-    nullable=False,
-    server_default=func.now(),
+    nullable=True,
   ),
   Column(
     "created_at",
@@ -101,14 +98,14 @@ todos = Table(
     postgresql_where=text("deleted_at IS NULL"),
   ),
   Index(
-    "ix_todos_active_user_todo_status_created",
+    "ix_todos_todo_status_user_pending",
     "user_id",
     "todo_status",
     text("created_at DESC"),
     postgresql_where=text("deleted_at IS NULL"),
   ),
   Index(
-    "ix_todos_deleted_user_todo_status_created",
+    "ix_todos_todo_status_user_deleted",
     "user_id",
     "todo_status",
     text("created_at DESC"),
@@ -118,6 +115,12 @@ todos = Table(
     "ix_todos_user_analytics_covering",
     "user_id",
     postgresql_include=["deleted_at", "todo_status", "created_at", "updated_at"],
+  ),
+  Index(
+    "ix_todos_due_todo_status_start_date",
+    "start_date",
+    "todo_status",
+    postgresql_where=text("deleted_at IS NOT NULL"),
   ),
 )
 

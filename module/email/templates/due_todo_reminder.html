@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo Reminder - Todoly</title>
+</head>
+
+<body
+  style="margin: 0; padding: 0; background-color: #f4f6f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #334155;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+    style="background-color: #f4f6f9; padding: 40px 20px;">
+    <tr>
+      <td align="center">
+        <!-- Main Container -->
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+          style="max-width: 520px; background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); overflow: hidden;">
+
+          <!-- Brand Header -->
+          <tr>
+            <td style="background-color: #4f46e5; padding: 28px 32px; text-align: center;">
+              <span
+                style="display: inline-block; background-color: #ffffff; color: #4f46e5; font-weight: bold; width: 28px; height: 28px; line-height: 28px; border-radius: 6px; margin-right: 8px; vertical-align: middle;">✓</span>
+              <span
+                style="color: #ffffff; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; vertical-align: middle;">Todoly</span>
+            </td>
+          </tr>
+
+          <!-- Body Content -->
+          <tr>
+            <td style="padding: 36px 32px; text-align: center;">
+
+              <!-- Reminder Badge -->
+              <div
+                style="display: inline-block; width: 56px; height: 56px; line-height: 56px; background-color: #eef2ff; color: #4f46e5; font-size: 26px; font-weight: bold; border-radius: 50%; margin-bottom: 20px;">
+                ⏰
+              </div>
+
+              <h1 style="margin: 0 0 12px; font-size: 22px; font-weight: 700; color: #0f172a;">
+                Your todo is due now
+              </h1>
+              <p style="margin: 0 0 24px; font-size: 15px; line-height: 1.6; color: #475569;">
+                Scheduled time has been reached for your <strong>Todoly</strong> task:
+              </p>
+
+              <!-- Todo Details Card -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"
+                style="margin: 0 0 28px; background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 4px solid #4f46e5; border-radius: 8px; text-align: left;">
+                <tr>
+                  <td style="padding: 18px 20px;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="vertical-align: top; padding-right: 12px;">
+                          <p style="margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; line-height: 1.4;">
+                            {todo}
+                          </p>
+                        </td>
+                        <td align="right" style="vertical-align: top; white-space: nowrap;">
+                          <span
+                            style="display: inline-block; padding: 4px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: #4f46e5; background-color: #eef2ff; border-radius: 9999px;">
+                            {status}
+                          </span>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p style="margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #475569;">
+                      {description}
+                    </p>
+
+                    <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+                      <p style="margin: 0; font-size: 12px; font-weight: 600; color: #64748b;">
+                        📅 Scheduled Start: <span style="color: #0f172a; font-weight: 700;">{start_date}</span>
+                      </p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Primary CTA Button -->
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 0 auto 28px;">
+                <tr>
+                  <td align="center" style="border-radius: 8px; background-color: #4f46e5;">
+                    <a href="https://todoly.app" target="_blank"
+                      style="display: inline-block; padding: 14px 28px; font-size: 15px; font-weight: 600; color: #ffffff; text-decoration: none; border-radius: 8px;">
+                      Open in Todoly &rarr;
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 28px 0;">
+
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #94a3b8; text-align: left;">
+                You received this reminder because this task reached its scheduled start time in Todoly.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td
+              style="background-color: #f8fafc; padding: 20px 32px; text-align: center; border-top: 1px solid #e2e8f0;">
+              <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+                &copy; 2026 Todoly. All rights reserved.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+
+</html>

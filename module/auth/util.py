@@ -128,14 +128,14 @@ async def is_auth(
         detail="[Unauthorized]: No auth header",
       )
     token = auth.split(" ")[1]
-    payload = decode_token(token)
-    if isinstance(payload, ErrorResponse):
+    claims = decode_token(token)
+    if isinstance(claims, ErrorResponse):
       raise HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED, detail=payload.detail
+        status_code=status.HTTP_401_UNAUTHORIZED, detail=claims.detail
       )
 
-    user_id = payload.get("user_id")
-    expiry = payload.get("expiry")
+    user_id = claims.get("user_id")
+    expiry = claims.get("expiry")
 
     if not isinstance(user_id, uuid.UUID) or not isinstance(expiry, int):
       raise HTTPException(

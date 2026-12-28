@@ -6,14 +6,15 @@ from module.email.dto import MessageData
 fm = FastMail(config)
 
 
-async def send_mail(emails: list[str], data: MessageData) -> dict[str, str]:
+async def send_mail(messages: list[tuple[str, MessageData]]) -> dict[str, str]:
 
-  message = MessageSchema(
-    subject=data.subject,
-    recipients=emails,
-    body=data.message,
-    subtype=MessageType.html,
-  )
+  for email, message_data in messages:
+    message = MessageSchema(
+      subject=message_data.subject,
+      recipients=email,
+      body=message_data.message,
+      subtype=MessageType.html,
+    )
 
-  await fm.send_message(message)
+    await fm.send_message(message)
   return {"message": "email has been sent"}
